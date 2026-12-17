@@ -1,0 +1,61 @@
+/* Estilo da página: painel metálico cyberpunk, placar, moldura e telas */
+:root{
+  --bg:#17133a; --panel:#221c52; --ink:#eef0ff; --muted:#9a96cf;
+  --ship:#8fe3ff; --shot:#ffe28a; --foe:#ff7a9c; --neon:#19f0ff; --neon2:#ff2bd6;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root{--bg:#17133a;--panel:#221c52;--ink:#eef0ff}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);
+  background-color:#1a1f28;
+  background-image:
+    radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.6) 100%),
+    radial-gradient(circle at 10% 0%,rgba(25,240,255,.16),transparent 40%),
+    radial-gradient(circle at 90% 100%,rgba(255,43,214,.14),transparent 40%),
+    radial-gradient(circle at 12px 12px,#b7c0d3 0 2px,#262c37 3px,transparent 4px),
+    radial-gradient(circle at 148px 12px,#b7c0d3 0 2px,#262c37 3px,transparent 4px),
+    radial-gradient(circle at 12px 148px,#b7c0d3 0 2px,#262c37 3px,transparent 4px),
+    radial-gradient(circle at 148px 148px,#b7c0d3 0 2px,#262c37 3px,transparent 4px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 2px,rgba(255,255,255,.08) 2px 3px,transparent 3px 160px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0 2px,rgba(255,255,255,.08) 2px 3px,transparent 3px 160px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,#2e3644,#1a1f28);
+  background-size:auto,auto,auto,160px 160px,160px 160px,160px 160px,160px 160px,auto,auto,auto,auto;
+  font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+h1{margin:0;font-size:1.4rem;letter-spacing:.18em;font-family:"Courier New",monospace;color:var(--neon);text-shadow:0 0 8px var(--neon),0 0 22px rgba(25,240,255,.5)}
+h1::before,h1::after{content:"";display:inline-block;width:36px;height:2px;vertical-align:middle;margin:0 12px;background:linear-gradient(90deg,transparent,var(--neon2));box-shadow:0 0 8px var(--neon2)}
+h1::after{background:linear-gradient(270deg,transparent,var(--neon2))}
+.hud{display:flex;justify-content:space-between;width:min(100%,400px);font-size:.85rem;color:var(--neon);font-family:"Courier New",monospace;background:#070b10;border:1px solid #2a4a55;border-radius:10px;padding:3px 12px;box-shadow:inset 0 0 10px rgba(25,240,255,.18),0 2px 0 rgba(255,255,255,.08);text-shadow:0 0 6px rgba(25,240,255,.6)}
+.hud b{color:#fff}
+.wrap{position:relative;width:min(100%,400px);border-radius:14px;box-shadow:0 0 0 5px #596580,0 0 0 7px #0b0e14,0 0 24px 7px rgba(25,240,255,.35),0 0 64px 7px rgba(255,43,214,.18)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:2/3;background:var(--panel);border-radius:14px;touch-action:none}
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  text-align:center;background:rgba(23,19,58,.82);border-radius:14px;padding:20px}
+.msg.hide{display:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.msg h2{margin:0;font-size:1.6rem}
+.msg p{margin:0;color:var(--muted);max-width:30ch;line-height:1.4}
+/* todos os botões têm a mesma cor: metal escuro com borda clara */
+button{font:inherit;font-weight:700;padding:10px 24px;border:2px solid #7c879e;border-radius:999px;background:#12161f;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 rgba(255,255,255,.06),inset 0 0 8px rgba(0,0,0,.5)}
+button:hover{border-color:#c9d2e6;background:#1b2130}
+button:focus-visible{outline:3px solid var(--shot);outline-offset:3px}
+
+/* Menu de saves */
+.slots{display:flex;flex-direction:column;gap:10px;width:100%;max-width:310px}
+.slot{display:flex;gap:8px;align-items:stretch}
+.slotbtn{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-radius:14px;padding:10px 16px}
+.slotbtn span{font-weight:400;font-size:.8rem;color:var(--muted)}
+.slotbtn span:empty{display:none}
+.del{padding:0 12px;border-radius:14px;font-size:.8rem}
+
+/* Caixa de confirmação para apagar save */
+#confirma{background:rgba(10,8,28,.78)}
+.caixa{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;max-width:290px;padding:22px 20px;border-radius:16px;background:#1d1848;border:1px solid var(--neon);box-shadow:0 0 18px rgba(25,240,255,.35)}
+.caixa h2{font-size:1.3rem}
+
+/* Botão de som: fixo no canto da janela, sem mexer no tamanho do jogo */
+#som{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:5;padding:6px 14px;font-size:.8rem}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Navinha</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../css/estilo.css">
+</head>
+<body>
+<button id="som" class="alt" aria-pressed="true">🔊 Som (M)</button>
+<h1>Navinha</h1>
+<div class="hud"><span>Pontos: <b id="score">0</b></span><span>Recorde: <b id="best">0</b></span><span>Vidas: <b id="lives">3</b></span><span>Tempo: <b id="time">00:00</b></span></div>
+<div class="wrap">
+  <canvas id="c" width="400" height="600"></canvas>
+  <div class="msg" id="menu">
+    <h2>Escolha seu save</h2>
+    <p>Setas ou A/D movem a nave, espaço atira, Q pausa. No celular, arraste o dedo. Todos os asteroides causam dano, mas acertar o amarelo dá +1 vida e o cinza desacelera o tempo. Nos menus, use as setas e Enter.</p>
+    <div class="slots" id="slots"></div>
+  </div>
+  <div class="msg hide" id="msg">
+    <h2 id="title">Fim de jogo</h2>
+    <p id="sub"></p>
+    <div class="row"><button id="btn">Jogar de novo</button><button id="btnMenu" class="alt">Menu</button></div>
+  </div>
+  <div class="msg hide" id="pause">
+    <h2>Pausado</h2>
+    <p>Aperte Q de novo para continuar.</p>
+    <div class="row"><button id="resume">Continuar</button><button id="quit" class="alt">Finalizar</button><button id="pmenu" class="alt">Menu</button></div>
+  </div>
+  <div class="msg hide" id="confirma">
+    <div class="caixa" role="dialog" aria-labelledby="confirmaTit">
+      <h2 id="confirmaTit">Apagar save?</h2>
+      <p id="confirmaTxt"></p>
+      <div class="row"><button id="confirmaSim">Sim</button><button id="confirmaNao" class="alt">Não</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- A ordem importa: cada arquivo usa o que os anteriores definiram -->
+<script src="../js/config.js"></script>
+<script src="../js/audio.js"></script>
+<script src="../js/fundo.js"></script>
+<script src="../js/tiros.js"></script>
+<script src="../js/asteroides.js"></script>
+<script src="../js/boss.js"></script>
+<script src="../js/particulas.js"></script>
+<script src="../js/nave.js"></script>
+<script src="../js/colisoes.js"></script>
+<script src="../js/saves.js"></script>
+<script src="../js/telas.js"></script>
+<script src="../js/controles.js"></script>
+<script src="../js/navegacao.js"></script>
+<script src="../js/jogo.js"></script>
+</body>
+</html>
