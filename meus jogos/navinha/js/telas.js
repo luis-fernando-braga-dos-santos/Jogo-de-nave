@@ -11,11 +11,12 @@ function start(){
   cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
 
-function end(){
+// manter=true (botão Finalizar): encerra a partida mas deixa o progresso salvo no menu
+function end(manter){
   running=false;audioMotorBoss(false);audioDuck(false);best=Math.max(best,score);updateHud();
-  if(slotAtual>=0){saves[slotAtual].best=best;saves[slotAtual].estado=null;gravarSaves()} // fim de jogo apaga o jogo salvo, mantém o recorde
+  if(slotAtual>=0){saves[slotAtual].best=best;if(!manter)saves[slotAtual].estado=null;gravarSaves()} // morrer apaga o jogo salvo; Finalizar mantém; o recorde sempre fica
   $('title').textContent='Fim de jogo';
-  $('sub').textContent='Você fez '+score+' pontos em '+formatarTempo(tempo)+'. Tente de novo!';
+  $('sub').textContent='Você fez '+score+' pontos em '+formatarTempo(tempo)+(manter?'. Seu progresso continua salvo no menu.':'. Tente de novo!');
   $('btn').textContent='Jogar de novo';
   $('msg').classList.remove('hide');$('btn').focus();
 }
@@ -28,7 +29,14 @@ function setPause(p){
   else{last=performance.now();raf=requestAnimationFrame(loop)}
 }
 $('resume').addEventListener('click',()=>setPause(false));
-$('quit').addEventListener('click',()=>{paused=false;$('pause').classList.add('hide');end()});
+$('quit').addEventListener('click',()=>{salvarSlot();paused=false;$('pause').classList.add('hide');end(true)});
 $('pmenu').addEventListener('click',()=>{salvarSlot();mostrarMenu()});
 $('btnMenu').addEventListener('click',mostrarMenu);
 $('btn').addEventListener('click',start);
+
+// ---------- Botão de pausa (celular) e pausa automática ao sair da janela ----------
+$('pausar').addEventListener('click',()=>setPause(true));
+setInterval(()=>{$('pausar').disabled=!(running&&!paused)},150); // só funciona durante a partida
+function pausarSeJogando(){if(running&&!paused)setPause(true)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pausarSeJogando()}); // trocou de aba
+addEventListener('blur',pausarSeJogando); // clicou fora da janela do jogo

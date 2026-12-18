@@ -1,6 +1,15 @@
 // Áudio: música e efeitos sonoros sintetizados com Web Audio (não usa arquivos de som)
-let actx=null,master=null,musicaG=null,sfxG=null,ruido=null,ruidoGrosso=null,motor=null,somLigado=true;
-try{somLigado=localStorage.getItem('navinha-som')!=='0'}catch(e){}
+let actx=null,master=null,musicaG=null,sfxG=null,musicaSw=null,sfxSw=null,ruido=null,ruidoGrosso=null,motor=null;
+// música e efeitos têm liga/desliga separados (a escolha fica guardada no navegador)
+let musicaLigada=true,efeitosLigados=true,volMusica=1,volEfeitos=1; // volumes de 0 a 1
+try{
+  const m=localStorage.getItem('navinha-musica'),ef=localStorage.getItem('navinha-efeitos'),antigo=localStorage.getItem('navinha-som');
+  musicaLigada=m!==null?m!=='0':antigo!=='0';
+  const vm=parseFloat(localStorage.getItem('navinha-vol-musica')),ve=parseFloat(localStorage.getItem('navinha-vol-efeitos'));
+  if(vm>=0&&vm<=1)volMusica=vm;
+  if(ve>=0&&ve<=1)volEfeitos=ve;
+  efeitosLigados=ef!==null?ef!=='0':antigo!=='0';
+}catch(e){}
 
 // O navegador só libera o áudio depois de um clique ou tecla do jogador
 function iniciarAudio(){
@@ -8,9 +17,12 @@ function iniciarAudio(){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC)return;
   actx=new AC();
-  master=actx.createGain();master.gain.value=somLigado?1:0;master.connect(actx.destination);
-  musicaG=actx.createGain();musicaG.gain.value=.3;musicaG.connect(master);
-  sfxG=actx.createGain();sfxG.gain.value=.55;sfxG.connect(master);
+  master=actx.createGain();master.connect(actx.destination);
+  // musicaSw e sfxSw são os "interruptores": 1 = toca, 0 = silêncio
+  musicaSw=actx.createGain();musicaSw.gain.value=musicaLigada?volMusica:0;musicaSw.connect(master);
+  sfxSw=actx.createGain();sfxSw.gain.value=efeitosLigados?volEfeitos:0;sfxSw.connect(master);
+  musicaG=actx.createGain();musicaG.gain.value=.3;musicaG.connect(musicaSw);
+  sfxG=actx.createGain();sfxG.gain.value=.55;sfxG.connect(sfxSw);
   ruido=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);
   const d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // ruído "granulado" (cada valor se repete 6 amostras): vira o chiado crocante das explosões
@@ -114,6 +126,27 @@ function sfxClique(){
   nota('square',1300,700,actx.currentTime,.05,.1,sfxG,5000);
 }
 
+// Power-ups
+function sfxEscudo(){ // pegou o escudo: brilho subindo
+  if(!audioOk())return;
+  const t=actx.currentTime;
+  [523.25,783.99,1174.66].forEach((f,i)=>nota('sine',f,0,t+i*.07,.35,.28));
+  rajada(t,.4,.12,6000,9000,sfxG,'highpass');
+}
+function sfxEngrenagem(){ // pegou a engrenagem: catraca metálica subindo
+  if(!audioOk())return;
+  const t=actx.currentTime;
+  for(let i=0;i<4;i++)nota('square',400+i*130,0,t+i*.06,.05,.14,sfxG,3000);
+  nota('sawtooth',200,900,t,.3,.14,sfxG,2500);
+}
+function sfxEscudoQuebra(){ // o escudo absorveu o dano e estourou
+  if(!audioOk())return;
+  const t=actx.currentTime;
+  rajada(t,.25,.5,8000,1500,sfxG,'highpass');
+  nota('sine',1400,260,t,.3,.35,sfxG);
+  nota('triangle',900,200,t+.03,.25,.2,sfxG);
+}
+
 // Turbinas do chefe: zumbido grave contínuo que fica mais forte quanto mais ele se aproxima
 function audioMotorBoss(ligar,aprox){
   if(!audioOk())return;
@@ -137,21 +170,73 @@ function audioMotorBoss(ligar,aprox){
   }
 }
 
-// ---------- Liga/desliga o som (botão ou tecla M) ----------
-function atualizarBotaoSom(){
-  const b=$('som');
-  b.textContent=somLigado?'🔊 Som (M)':'🔇 Mudo (M)';
-  b.setAttribute('aria-pressed',String(somLigado));
+// ---------- Caixa de som: música e efeitos especiais liga/desliga separados ----------
+function guardarSom(){
+  try{localStorage.setItem('navinha-musica',musicaLigada?'1':'0');localStorage.setItem('navinha-efeitos',efeitosLigados?'1':'0');localStorage.setItem('navinha-vol-musica',String(volMusica));localStorage.setItem('navinha-vol-efeitos',String(volEfeitos))}catch(e){}
 }
-function alternarSom(){
-  somLigado=!somLigado;
-  try{localStorage.setItem('navinha-som',somLigado?'1':'0')}catch(e){}
-  if(master)master.gain.setTargetAtTime(somLigado?1:0,actx.currentTime,.05);
-  atualizarBotaoSom();
+function atualizarBotoesSom(){
+  const tudoMudo=!musicaLigada&&!efeitosLigados,b=$('som');
+  b.classList.toggle('mudo',tudoMudo); // ícone do topo ganha o X só quando tudo está desligado
+  const parcial=musicaLigada!==efeitosLigados; // só um dos dois desligado: o ícone ganha uma bolinha vermelha
+  b.classList.toggle('parcial',parcial);
+  let txt='Opções de som (M liga/desliga tudo)';
+  if(tudoMudo)txt='Som desligado: abrir opções (M liga/desliga tudo)';
+  else if(parcial)txt=(musicaLigada?'Efeitos especiais desligados':'Música desligada')+': abrir opções (M desliga tudo)';
+  b.setAttribute('aria-label',txt);b.title=txt;
+  [['optMusica',musicaLigada,'Ligada','Desligada'],['optEfeitos',efeitosLigados,'Ligados','Desligados']].forEach(([id,ligado,on,off])=>{
+    const o=$(id);
+    o.classList.toggle('desligado',!ligado); // desligado: o botão fica todo vermelho
+    o.parentElement.classList.toggle('desligado',!ligado); // e a barra de volume fica mais apagada
+    o.setAttribute('aria-pressed',String(ligado));
+    o.querySelector('small').textContent=ligado?on:off;
+  });
+  $('volMusicaTxt').textContent=Math.round(volMusica*100)+'%';
+  $('volEfeitosTxt').textContent=Math.round(volEfeitos*100)+'%';
 }
+function aplicarSom(){
+  const t=actx?actx.currentTime:0;
+  if(musicaSw)musicaSw.gain.setTargetAtTime(musicaLigada?volMusica:0,t,.02);
+  if(sfxSw)sfxSw.gain.setTargetAtTime(efeitosLigados?volEfeitos:0,t,.02);
+  guardarSom();atualizarBotoesSom();
+}
+function alternarMusica(){
+  musicaLigada=!musicaLigada;
+  if(musicaLigada&&volMusica===0){volMusica=.5;$('volMusica').value=50} // ligar com o volume no zero não adiantaria
+  aplicarSom();
+}
+function alternarEfeitos(){
+  efeitosLigados=!efeitosLigados;
+  if(efeitosLigados&&volEfeitos===0){volEfeitos=.5;$('volEfeitos').value=50}
+  aplicarSom();
+}
+function ajustarVolume(tipo,valor){ // barras de volume: mexer numa barra desligada liga o som dela
+  const v=valor/100;
+  if(tipo==='musica'){volMusica=v;if(v>0)musicaLigada=true}
+  else{volEfeitos=v;if(v>0)efeitosLigados=true}
+  aplicarSom();
+}
+function alternarTudo(){ // tecla M: silencia tudo, ou religa tudo se já estava tudo desligado
+  const ligar=!(musicaLigada||efeitosLigados);
+  musicaLigada=efeitosLigados=ligar;aplicarSom();
+  if(ligar)sfxClique();
+}
+
+function abrirSomCaixa(){abrirCaixa('somCaixa','optMusica')}
+function fecharSomCaixa(){fecharCaixa('somCaixa')}
+
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,iniciarAudio,true));
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfxClique()}); // clique em qualquer botão
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!e.repeat)alternarSom()});
-$('som').addEventListener('click',alternarSom);
+addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='m'&&!e.repeat)alternarTudo();
+  if(e.key==='Escape'&&!$('somCaixa').classList.contains('hide'))fecharSomCaixa();
+});
+$('som').addEventListener('click',abrirSomCaixa);
+$('somFechar').addEventListener('click',fecharSomCaixa);
+$('optMusica').addEventListener('click',alternarMusica);
+$('optEfeitos').addEventListener('click',alternarEfeitos);
+$('volMusica').addEventListener('input',e=>ajustarVolume('musica',+e.target.value));
+$('volEfeitos').addEventListener('input',e=>ajustarVolume('efeitos',+e.target.value));
+$('volEfeitos').addEventListener('change',()=>sfxTiro()); // ao soltar a barra, toca um efeito de amostra
 document.addEventListener('visibilitychange',()=>{if(actx){if(document.hidden)actx.suspend();else actx.resume()}});
-atualizarBotaoSom();
+$('volMusica').value=Math.round(volMusica*100);$('volEfeitos').value=Math.round(volEfeitos*100);
+atualizarBotoesSom();

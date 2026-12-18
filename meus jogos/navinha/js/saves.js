@@ -15,11 +15,13 @@ function gravarSaves(){
 
 // foto do jogo neste instante (nave, tiros, asteroides, chefe, vidas, pontos e tempo)
 function tirarFoto(){
-  return JSON.parse(JSON.stringify({ship,shots,foes,score,lives,tempo,invul,spawnT,fireT,boss,proximoBoss,avisoBoss,lentidao}));
+  return JSON.parse(JSON.stringify({ship,shots,foes,score,lives,tempo,invul,spawnT,fireT,boss,proximoBoss,avisoBoss,lentidao,escudo,triplo,itens,proxItem}));
 }
 function restaurarFoto(f){
   ({ship,shots,foes,score,lives,tempo,invul,spawnT,fireT,boss,proximoBoss,avisoBoss}=f);
   lentidao=f.lentidao||0;foes.forEach(a=>{if(a.gold)a.bonus=true}); // compatível com saves antigos
+  escudo=!!f.escudo;triplo=f.triplo||0;itens=f.itens||[];proxItem=f.proxItem||20; // power-ups (saves antigos não têm)
+  if(boss&&!boss.max)boss.max=50; // chefe de um save antigo tinha 50 de vida
   shake=0;bg=[];bgT=3;spawnBg(1);spawnBg(1);
 }
 

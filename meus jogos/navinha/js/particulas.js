@@ -9,8 +9,8 @@ function coresAsteroide(f){
 }
 
 // poeira da mesma cor do asteroide (amarelo solta poeira amarela, cinza solta poeira cinza...)
-function soltarPoeira(x,y,f){
-  const cores=coresAsteroide(f);
+function soltarPoeira(x,y,f,outras){ // outras: lista de cores própria (usada pelos power-ups)
+  const cores=outras||coresAsteroide(f);
   for(let i=0;i<18;i++){
     const a=Math.random()*Math.PI*2,v=40+Math.random()*140,vida=.5+Math.random()*.5;
     particulas.push({t:'d',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:2+Math.random()*4,vida,max:vida,cor:cores[i%3]});

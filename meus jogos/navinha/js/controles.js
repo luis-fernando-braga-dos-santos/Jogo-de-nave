@@ -2,7 +2,7 @@
 addEventListener('keydown',e=>{
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if([' ','ArrowLeft','ArrowRight'].includes(k)&&running&&!paused)e.preventDefault();
-  if(k==='q'){if(running&&!e.repeat)setPause(!paused);return}
+  if(k==='q'){if(running&&!e.repeat&&!caixaDeOpcoesAberta())setPause(!paused);return}
   keys[k]=true;
 });
 addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});

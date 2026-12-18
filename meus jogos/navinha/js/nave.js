@@ -2,6 +2,11 @@
 // dano: ignorado durante a invencibilidade (3s); retorna true se o jogo acabou
 function hurt(){
   if(invul>0)return false;
+  if(escudo){ // o escudo azul absorve este dano e estoura
+    escudo=false;invul=1;shake=.25;sfxEscudoQuebra();
+    soltarPoeira(ship.x,ship.y,null,['#7cc8ff','#cfeaff','#2f7fd1']);
+    return false;
+  }
   lives--;invul=3;shake=.4;updateHud();sfxDano();
   if(lives<=0){end();return true}
   return false;
@@ -10,7 +15,7 @@ function hurt(){
 // Alerta de vida baixa: luz vermelha subindo do fundo da caixa e piscando enquanto restar 1 vida
 function drawAlertaVida(){
   if(lives!==1||!running)return;
-  const pulso=.5+.5*Math.sin(performance.now()/130); // 0..1, pisca sem parar
+  const pulso=reduzirEfeitos?.4:.5+.5*Math.sin(performance.now()/130); // 0..1, pisca sem parar (fixa com efeitos reduzidos)
   const h=170,g=ctx.createLinearGradient(0,H,0,H-h);
   g.addColorStop(0,'rgba(255,40,60,'+(.15+.5*pulso)+')');
   g.addColorStop(1,'rgba(255,40,60,0)');

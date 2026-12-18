@@ -1,5 +1,5 @@
-// Navegação por teclado nos menus: as setas movem entre os botões e Enter/Espaço aperta o botão focado
-const TELAS=['confirma','pause','msg','menu']; // da mais à frente para a mais ao fundo
+// Navegação por teclado nos menus: as setas movem entre os botões (↑ no topo chega ao botão de som) e Enter/Espaço aperta o botão focado
+const TELAS=['somCaixa','acessCaixa','confirma','pause','msg','menu']; // da mais à frente para a mais ao fundo
 function telaAberta(){
   for(const id of TELAS){const el=$(id);if(!el.classList.contains('hide'))return el}
   return null; // nenhuma tela aberta: o jogo está rolando e as setas movem a nave
@@ -20,19 +20,34 @@ function proximoBotao(botoes,atual,tecla){
     if(nota<menor){menor=nota;melhor=b}
   }
   if(melhor)return melhor;
-  // sem vizinho na direção: esquerda/direita seguem a ordem dos botões, cima/baixo dão a volta
+  // sem vizinho na direção: esquerda/direita seguem a ordem dos botões, para baixo dá a volta
+  // e para cima devolve null (nada acima da tela: o chamador sobe para o botão de som)
   const i=botoes.indexOf(atual);
   if(horiz)return botoes[(i+sinal+botoes.length)%botoes.length];
-  return sinal>0?botoes[0]:botoes[botoes.length-1];
+  return sinal>0?botoes[0]:null;
 }
 
 addEventListener('keydown',e=>{
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
   const tela=telaAberta();
   if(!tela)return;
-  const botoes=[...tela.querySelectorAll('button')].filter(b=>b.offsetParent!==null);
+  const atual=document.activeElement;
+  if(atual&&atual.type==='range'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return; // ←/→ mexem na barra de volume
+  const botoes=[...tela.querySelectorAll('button,input[type="range"]')].filter(b=>b.offsetParent!==null&&!b.disabled);
   if(!botoes.length)return;
   e.preventDefault();
-  const atual=botoes.includes(document.activeElement)?document.activeElement:null;
-  (atual?proximoBotao(botoes,atual,e.key):botoes[0]).focus();
+  const topo=['pausar','acess','som'].map($).filter(b=>!b.disabled&&!b.inert);
+  if(topo.includes(atual)){ // linha de botões do topo: ←/→ trocam de botão e ↓ volta para a tela
+    const i=topo.indexOf(atual);
+    if(e.key==='ArrowLeft'&&i>0)topo[i-1].focus();
+    if(e.key==='ArrowRight'&&i<topo.length-1)topo[i+1].focus();
+    if(e.key==='ArrowDown')botoes[0].focus();
+    return;
+  }
+  const caixa=tela.id==='somCaixa'||tela.id==='acessCaixa';
+  if(!botoes.includes(atual)){ // foco fora da tela aberta: volta para ela
+    (caixa?botoes.find(b=>!b.classList.contains('fechar'))||botoes[0]:e.key==='ArrowUp'?$('som'):botoes[0]).focus();
+    return;
+  }
+  (proximoBotao(botoes,atual,e.key)||(caixa?atual:$('som'))).focus(); // ↑ no primeiro botão sobe para o topo (dentro de uma caixa, fica nela)
 });
